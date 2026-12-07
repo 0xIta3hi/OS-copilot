@@ -1,7 +1,11 @@
 ./venv/
+.venv/
 .env
+.env.*
+!.env.example
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
-.env
+.pytest_cache/
+k8s/secret.yaml

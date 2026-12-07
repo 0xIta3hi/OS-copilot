@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: os-copilot-config
+data:
+  OPENROUTER_MODEL: "openai/gpt-4o-mini"
+  OPENROUTER_TIMEOUT: "30.0"
+  FILESYSTEM_ROOT: "/data"
+  OS_COPILOT_PROMPT: "List the files in the root directory"
+  LOG_LEVEL: "INFO"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: os-copilot-sample-data
+data:
+  README.md: |
+    # Sample Kubernetes Test Workspace
+    Dedicated read-only test directory mounted at /data for OS Copilot Job.
+  notes.txt: |
+    app=os-copilot
+    environment=local-k8s-demo
+    read_only=true
+  Dockerfile.sample: |
+    FROM python:3.12-slim
+    # Sample fixture file for file_search tool verification

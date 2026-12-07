@@ -1,0 +1,4 @@
+app: os-copilot-demo
+environment: staging
+read_only: true
+notes: Safe sample configuration file for filesystem inspection tests.

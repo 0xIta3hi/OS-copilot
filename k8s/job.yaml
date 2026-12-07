@@ -1,0 +1,65 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: os-copilot-job
+  labels:
+    app.kubernetes.io/name: os-copilot
+spec:
+  # Retry up to 2 times on transient API/network errors; clean up completed Job after 5 minutes.
+  backoffLimit: 2
+  ttlSecondsAfterFinished: 300
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: os-copilot
+    spec:
+      restartPolicy: Never
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      # Uncomment if pulling a private image from GHCR:
+      # imagePullSecrets:
+      #   - name: ghcr-pull-secret
+      containers:
+        - name: os-copilot
+          # For local kind/minikube testing with a locally loaded image, use os-copilot:local
+          # and imagePullPolicy: IfNotPresent. For GHCR, use ghcr.io/<github-user>/os-copilot:sha-<short>.
+          image: os-copilot:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: os-copilot-config
+            - secretRef:
+                name: os-copilot-secret
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: test-data
+              mountPath: /data
+              readOnly: true
+      volumes:
+        # Dedicated read-only test directory mounted via ConfigMap.
+        # Never mount the host's entire home directory.
+        - name: test-data
+          configMap:
+            name: os-copilot-sample-data
+        # Alternative for a dedicated local node test directory (ensure directory exists on node):
+        # - name: test-data
+        #   hostPath:
+        #     path: /srv/os-copilot-test-data
+        #     type: Directory

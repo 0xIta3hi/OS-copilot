@@ -1,0 +1,30 @@
+# Run OS Copilot as a single-shot container with a read-only mounted directory.
+#
+# Provide OPENROUTER_API_KEY securely at runtime without committing secrets:
+#   export OPENROUTER_API_KEY="sk-or-..."
+#   docker compose run --rm os-copilot "Find the Dockerfile in the workspace"
+#
+# Or pass an untracked .env file explicitly:
+#   docker compose --env-file .env run --rm os-copilot
+
+services:
+  os-copilot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: os-copilot:local
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?Set OPENROUTER_API_KEY in your shell or untracked .env file}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-openai/gpt-4o-mini}
+      OPENROUTER_TIMEOUT: ${OPENROUTER_TIMEOUT:-30.0}
+      FILESYSTEM_ROOT: /data
+      OS_COPILOT_PROMPT: ${OS_COPILOT_PROMPT:-List the files in the root directory}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./sample-data:/data:ro
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
