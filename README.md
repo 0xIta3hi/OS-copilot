@@ -294,3 +294,9 @@ kubectl delete secret os-copilot-secret
 - **No automated live-API integration test**: CI tests mock HTTP transport (`httpx.MockTransport`) so CI stays deterministic and secret-free.
 - **Legacy unused files retained**: `file_search.py`, `listener.py`, `plugins/github.py`, and `ship-it.sh` remain from the original repository and are not used by `main.py`.
 - **Local Kubernetes target**: Manifests are designed and documented for single-shot demonstration on local Kubernetes clusters (`kind`/`minikube`), not production multi-tenant clusters.
+
+
+![Output capture](image.png)
+
+## Output
+![Output capture](image-1.png)
